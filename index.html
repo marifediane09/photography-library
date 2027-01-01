@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Photography library</title>
+  <meta name="claude:search" content="A dark, photo-first library of phone photography techniques for the Samsung Galaxy S25 FE. Each technique is a real photo with its composition lines drawn on top, plus steps for the Samsung Camera app. Includes a live color grading lab with Gallery-style sliders, ready-made looks, phone settings and a cheat sheet. Like a photography course or composition guide.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Photography techniques and color grading for the Samsung Galaxy S25 FE, shown on real photos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="tabs" aria-label="Sections">
+    <a href="#shoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>Shoot</a>
+    <a href="#color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Color</a>
+    <a href="#phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 6.500v0M10 9.500v0M10 12.500v0"/></svg>My S25 FE</a>
+  </nav>
+
+  <main id="shoot" class="view">
+    <section id="hero">
+      <div>
+        <h1>See the shot, then take it.</h1>
+        <p><span id="total"></span> photo techniques, each on a real photo, with steps for your Galaxy S25 FE.</p>
+        <p id="progress"></p>
+      </div>
+      <button type="button" id="today"><span class="pic"></span><span id="today-text"><small>Try this today</small><strong></strong><span></span></span></button>
+    </section>
+    <form id="tools" role="search">
+      <div id="cats" role="group" aria-label="Category"></div>
+      <input id="search" type="search" placeholder="Search" aria-label="Search techniques" autocomplete="off">
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="grid"></ul>
+    <div id="empty" hidden><p>Nothing matches. Try a shorter word, or show everything again.</p><button type="button" id="reset" class="solid">Show all techniques</button></div>
+  </main>
+
+  <main id="color" class="view" hidden>
+    <h1>Color grading</h1>
+    <p class="lead">Move a slider and watch what it does. The tools have the same names as in Samsung Gallery: open a photo, tap the pencil, then Adjust.</p>
+    <div id="lab">
+      <div id="stage">
+        <canvas id="canvas" aria-label="Photo preview"></canvas>
+        <p id="stage-msg" role="status"></p>
+        <button type="button" id="compare">Hold for original</button>
+      </div>
+      <div id="panel">
+        <div id="tool-row" class="row" role="group" aria-label="Tool"></div>
+        <div id="sliders"></div>
+        <div id="lesson"></div>
+        <div id="lab-actions"><button type="button" id="lab-reset">Reset all</button><label id="own" for="file">Use my photo<input id="file" type="file" accept="image/*"></label></div>
+        <div id="samples" class="row" role="group" aria-label="Sample photo"></div>
+      </div>
+    </div>
+
+    <h2>Ready-made looks</h2>
+    <p class="lead">Tap one to load it above. The numbers are starting points. Gallery's sliders won't match exactly, so move yours until it looks like the preview.</p>
+    <div id="looks"></div>
+
+    <h2>Edit in this order</h2>
+    <ol id="order"></ol>
+
+    <h2>Keep a look for next time</h2>
+    <p class="lead">In Gallery, open any photo and tap the pencil, then Filters, then the plus sign. Pick a photo you already graded and tap Create. You can now use that look on new photos, and even while shooting. Before you save an edit, tap the three dots and choose Save as copy to keep the original too.</p>
+
+    <h2>Words you'll hear</h2>
+    <dl id="words">
+      <div><dt>Color correction</dt><dd>Making the photo look true to life: whites are white and skin looks like skin.</dd></div>
+      <div><dt>Color grading</dt><dd>Changing the colors on purpose to create a mood. It comes after correction.</dd></div>
+      <div><dt>White balance</dt><dd>The mix of Temperature and Tint that decides what counts as white.</dd></div>
+      <div><dt>HSL</dt><dd>Hue, Saturation, Luminance. Gallery calls it Color mix.</dd></div>
+      <div><dt>Clipping</dt><dd>When an area is pure white or pure black and has no detail left to rescue.</dd></div>
+      <div><dt>Preset or LUT</dt><dd>A saved look you apply in one tap. In Gallery that's a custom filter.</dd></div>
+      <div><dt>Tone curve</dt><dd>A line you bend to control darks, middles and brights. You'll find it in apps like Lightroom.</dd></div>
+      <div><dt>RAW</dt><dd>A photo file with more light and color saved in it, so it survives heavy editing. It takes more space.</dd></div>
+    </dl>
+  </main>
+
+  <main id="phone" class="view" hidden>
+    <h1>Set up your S25 FE</h1>
+    <p class="lead">Do this once. Tick each one when it's done.</p>
+    <ul id="settings"></ul>
+    <h2>Which zoom button to tap</h2>
+    <div id="lenses"></div>
+    <h2>Cheat sheet</h2>
+    <p class="lead">Starting settings. Take one shot, look at it, then adjust.</p>
+    <ul id="cheat"></ul>
+    <p class="lead small">Menu names can change a little between One UI versions.</p>
+  </main>
+
+  <footer>Photos from Unsplash, credited on each technique. Your own photos and progress stay on this device.</footer>
+
+  <dialog id="viewer" aria-labelledby="v-name">
+    <div id="v-stage"><div id="v-photo"><img id="v-img" alt=""><svg id="v-draw" aria-hidden="true"></svg></div></div>
+    <div id="v-info">
+      <div id="v-top"><h2 id="v-name"></h2><button type="button" id="v-lines" aria-pressed="true">Lines</button></div>
+      <p id="v-about"></p>
+      <p id="v-gear"></p>
+      <h3>Do it on your phone</h3>
+      <ol id="v-steps"></ol>
+      <h3>Notice in this photo</h3><p id="v-look"></p>
+      <h3>Use it for</h3><p id="v-use"></p>
+      <p id="v-source"></p>
+      <div id="v-nav"><button type="button" id="v-prev" aria-label="Previous technique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="v-tried" aria-pressed="false">Mark as tried</button><button type="button" id="v-next" aria-label="Next technique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div>
+    <button type="button" id="v-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="color.js"></script>
+  <script src="setup.js"></script>
+  <script src="script.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

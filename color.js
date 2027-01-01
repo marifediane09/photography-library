@@ -1,0 +1,97 @@
+/*
+  Color grading.
+  TOOLS use the same names and order as Samsung Gallery > Edit > Adjust.
+  LOOKS are starting points. Values go from -100 to 100, like the sliders.
+  mix = Color mix: { color: [hue, saturation, luminance] }
+*/
+const TOOLS = [
+  { id: "light", name: "Light balance",
+    what: "Evens out the photo: it brightens parts that are too dark and calms parts that are too bright.",
+    up: "Dark areas open up and the photo looks brighter and more even.", down: "The photo gets dimmer, with more shadow.",
+    when: "Use it first when a face is dark but the sky is fine.", careful: "Too much makes the photo flat, with no mood." },
+  { id: "brightness", name: "Brightness",
+    what: "Makes the middle tones lighter or darker. Pure black and pure white mostly stay where they are.",
+    up: "Skin and walls get lighter.", down: "The photo gets heavier and moodier.",
+    when: "Use it when the photo is only a little too dark or too light.", careful: "Too much makes it look milky, like there's fog on it." },
+  { id: "exposure", name: "Exposure",
+    what: "Changes all the light at once, as if the camera had let in more or less.",
+    up: "Everything gets brighter, and bright parts turn white first.", down: "Everything gets darker.",
+    when: "Use it when the whole photo is clearly too dark or too bright.", careful: "Watch the sky and white shirts. Once they turn pure white, the detail is gone." },
+  { id: "contrast", name: "Contrast",
+    what: "The distance between dark and bright.",
+    up: "Darks get darker and brights get brighter, so the photo looks punchy.", down: "Everything moves toward grey, so it looks soft and faded.",
+    when: "Raise it for food, cities and products. Lower it for dreamy portraits.", careful: "Too much hides detail in black hair and makes skin look rough." },
+  { id: "highlights", name: "Highlights",
+    what: "Controls only the bright parts: sky, windows, shiny skin, white clothes.",
+    up: "Bright parts glow more.", down: "Clouds and window detail come back.",
+    when: "Lower it almost every time you have sky in the photo.", careful: "Too low makes the sky grey and dull." },
+  { id: "shadows", name: "Shadows",
+    what: "Controls only the dark parts: hair, black clothes, the dark side of a face.",
+    up: "You can see into the dark areas.", down: "Darks get deeper, for a moody look.",
+    when: "Raise it for backlit faces. Lower it for night and coffee shots.", careful: "Too high shows grain, and blacks turn grey." },
+  { id: "saturation", name: "Saturation",
+    what: "How strong all the colors are.",
+    up: "Colors get richer.", down: "Colors fade. All the way down is black and white.",
+    when: "A small lift, 5 to 15, is usually enough.", careful: "If skin turns orange or grass looks neon, go back. Use Color mix for just one color." },
+  { id: "tint", name: "Tint",
+    what: "Moves the color between green and pink.",
+    up: "More pink.", down: "More green.",
+    when: "Use it when office or market lights make skin look green. Add a little pink.", careful: "Small moves only. Check the whites: they should look white." },
+  { id: "temperature", name: "Temperature",
+    what: "Moves the color between blue (cool) and orange (warm).",
+    up: "Warmer, like late afternoon.", down: "Cooler, like early morning or night.",
+    when: "Use it first to make whites look white, then to add a mood.", careful: "Too warm turns teeth and white plates yellow." },
+  { id: "sharpness", name: "Sharpness",
+    what: "Makes edges look crisper.",
+    up: "Eyelashes, text and leaves look clearer.", down: "Edges look softer.",
+    when: "Do it last, 10 to 25, for posts people see on a small screen.", careful: "It can't fix a blurry photo. Too much makes white outlines and grain." },
+  { id: "definition", name: "Definition",
+    what: "Adds depth and texture by making light areas a little lighter and dark areas darker. Other apps call this clarity.",
+    up: "Rocks, fabric and food get more texture.", down: "Skin and light get a soft glow.",
+    when: "Raise it for food, buildings and landscapes.", careful: "Keep it low on faces. It shows every pore." },
+];
+
+const MIX = {
+  what: "Changes one color and leaves the others alone. In Gallery it isn't under Adjust: tap Edit, then the last icon (four circles), then Color mix.",
+  parts: [
+    ["Hue", "Which color it is. Move green a little toward yellow for warm leaves, or toward blue for a cinematic look."],
+    ["Saturation", "How strong that color is. Lower green so plants stop stealing attention from a face."],
+    ["Luminance", "How light or dark that color is. Lower blue for a deeper sky. Raise orange to brighten skin."],
+  ],
+  colors: { red: "#f0483e", orange: "#f58b32", yellow: "#f2cf3b", green: "#4fb455", aqua: "#3fc4c9", blue: "#3f7df0", purple: "#8c5cf0", magenta: "#e052b5" },
+};
+
+const LOOKS = [
+  { name: "Clean and bright", photo: "292", use: "Food, products, skincare, white backgrounds.",
+    why: "Lifted shadows and calm highlights make it look fresh. Color stays honest.",
+    set: { light: 20, brightness: 22, contrast: 10, highlights: -20, shadows: 25, saturation: 8, temperature: -6, sharpness: 15 } },
+  { name: "Warm golden", photo: "839", use: "Afternoon portraits, travel, family.",
+    why: "Warmth does the work. Lower highlights keep the sun from turning white.",
+    set: { exposure: 4, contrast: 8, highlights: -25, shadows: 18, saturation: 10, tint: 6, temperature: 38 } },
+  { name: "Teal and orange", photo: "1011", use: "Travel, streets, people outdoors. The movie-poster look.",
+    why: "Skin is orange, so a blue-green background makes people stand out.",
+    set: { contrast: 18, highlights: -15, shadows: -5, temperature: 8, definition: 12 }, mix: { orange: [0, 25, 6], red: [12, 15, 0], green: [45, -30, -10], blue: [-35, 15, -10], aqua: [0, 20, -5] } },
+  { name: "Dark and moody", photo: "57", use: "Coffee shops, rain, streets, food on dark tables.",
+    why: "Deep shadows and weaker color make the remaining light feel important.",
+    set: { exposure: -14, contrast: 22, highlights: -20, shadows: -22, saturation: -24, temperature: -8, definition: 15 }, mix: { green: [0, -45, -20] } },
+  { name: "Faded film", photo: "822", use: "Everyday moments, friends, old places.",
+    why: "Low contrast and raised shadows turn blacks into soft grey, like an old print.",
+    set: { brightness: 6, contrast: -30, highlights: -18, shadows: 32, saturation: -20, tint: 5, temperature: 14 } },
+  { name: "Soft pastel", photo: "842", use: "Sunrise, beaches, baby photos, flowers.",
+    why: "Bright and low contrast, with a touch of pink and softer texture.",
+    set: { brightness: 20, contrast: -22, highlights: -8, shadows: 24, saturation: -8, tint: 12, temperature: 4, definition: -20 } },
+  { name: "Night city", photo: "391", use: "Blue hour, neon, markets, car lights.",
+    why: "Cool shadows with warm lights. Shadows stay low so grain stays hidden.",
+    set: { contrast: 24, highlights: -18, shadows: -12, saturation: 14, tint: 10, temperature: -26, definition: 14 }, mix: { orange: [0, 35, 12], yellow: [-15, 30, 8] } },
+  { name: "Strong black and white", photo: "823", use: "Portraits, buildings, hard light.",
+    why: "With color gone, contrast and texture carry the photo.",
+    set: { contrast: 34, highlights: 8, shadows: -10, saturation: -100, definition: 22, sharpness: 12 } },
+];
+
+const ORDER = [
+  ["Crop and straighten", "Level the horizon first. You don't want to grade parts you'll cut off."],
+  ["Fix the light", "Light balance or Exposure, then Highlights and Shadows."],
+  ["Fix the color", "Temperature, then Tint. Stop when whites look white. This is color correction."],
+  ["Add the mood", "Contrast, Saturation and Color mix. This is color grading."],
+  ["Finish", "A little Definition and Sharpness. Then look away for a minute and check again. Most edits need less."],
+];
